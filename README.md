@@ -1,43 +1,52 @@
-# The Cocotron
+# DarwinXOS Cocotron
 
-[Darling](https://github.com/darlinghq/darling)'s fork of the Cocotron. It has the sources of the frameworks that macOS applications use for their windows, drawing and object graphs.
+The GUI frameworks for DarwinXOS, an XNU-based operating system built to run Mac apps.
 
-| Directory | Framework |
-|---|---|
-| `AppKit` | AppKit, with X11 and Wayland backends in `X11.backend` and `Wayland.backend` |
-| `CoreGraphics` | CoreGraphics, with its own X11 and Wayland backends |
-| `CoreText` | CoreText |
-| `QuartzCore` | QuartzCore (Core Animation and Core Image) |
-| `CoreData` | CoreData |
-| `Cocoa` | The Cocoa umbrella framework |
-| `Onyx2D` | Onyx2D (private), the 2D rendering library |
-| `CoreAutoLayout` | CoreAutoLayout (private), the Auto Layout classes |
-| `CollectionViewCore` | CollectionViewCore (private) |
+Based on [Darling's fork of The Cocotron](https://github.com/darlinghq/darling-cocotron).
 
-The [Wayland AppKit backend](AppKit/Wayland.backend/README.md) has its own notes, including how to choose between X11 and Wayland.
+## Status
+
+Early. The DarwinXOS port has not started: the code is still set up to build inside Darling on Linux, and does not yet build for DarwinXOS. See [PLAN.md](PLAN.md).
+
+## Goals
+
+- Run DarwinXOS system apps (Finder, Settings, Terminal, Dock) as Mach-O binaries
+- Then run Mac apps: Telegram, VS Code, Chrome, Brave, WhatsApp
+- x86-64 first, keeping the code portable to ARM64
+
+## Layout
+
+| Directory | Framework | DarwinXOS work |
+|---|---|---|
+| `AppKit` | Windows, views, controls, events | New `DarwinXOS.backend` |
+| `CoreGraphics` | 2D graphics and window server connection | New `DarwinXOS.backend` |
+| `Onyx2D` | 2D renderer (private) | Port |
+| `CoreText` | Text | Port |
+| `QuartzCore` | Core Animation and Core Image | Later |
+| `CoreAutoLayout`, `CollectionViewCore` | Layout classes (private) | Needed to build AppKit |
+| `CoreData` | Object graphs (AppKit depends on it) | Port as needed |
+| `Cocoa` | Umbrella framework | With AppKit |
+
+The `X11.backend` and `Wayland.backend` folders are kept as reference.
+
+## Not in this repository
+
+Kernel, dyld, libSystem, Objective-C runtime, CoreFoundation, Foundation, Metal, the window server and drivers.
 
 ## Building
 
-This repository is built as part of Darling, where it's the `src/external/cocotron` submodule. See the [build instructions](https://docs.darlinghq.org/build-instructions.html).
+There is no standalone build yet. Upstream builds this repository as part of Darling, as the `src/external/cocotron` submodule ([instructions](https://docs.darlinghq.org/build-instructions.html)).
 
 ## Testing
 
-There's no test target. `tests` has programs that run inside Darling, mostly in Objective-C, and scripts that drive them on X11 or Wayland. Build a program against the installed frameworks and run it with `darling shell`. The comment at the top of a script usually says how to run it and what it needs, and some programs also say how to build them.
-
-`examples` has small applications.
+There's no test target. `tests` has programs written to run inside Darling; we will reuse them as the port progresses. `examples` has small applications.
 
 ## Code formatting
 
-`clang-format` requires a patch to correctly format Objective-C code.
+`clang-format` needs a patch to format Objective-C correctly. Run `cd formatting; ./build.sh` to build it, then `./format.sh`.
 
-To build the patched `clang-format`, run `cd formatting; ./build.sh`. It clones and compiles LLVM 10.
+## License and credits
 
-To format the code, run `cd formatting; ./format.sh`.
+This project is the work of The Cocotron's authors and the Darling developers, with changes for DarwinXOS recorded in the Git history.
 
-## Contributing
-
-See [Contributing](https://docs.darlinghq.org/contributing/index.html) for how to submit a pull request.
-
-## License
-
-See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Some files have their own license headers.
+Licenses differ by file. `LICENSE` is MIT-style, while many files are GPL-3.0. See [LICENSE](LICENSE), [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and each file's header. Keep all copyright and license notices.
