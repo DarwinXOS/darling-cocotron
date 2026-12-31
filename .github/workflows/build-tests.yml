@@ -1,0 +1,20 @@
+name: Build test programs
+on:
+  push:
+    paths: ['darwinxos-tests/**', '.github/workflows/build-tests.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir out
+          clang -arch x86_64 -mmacosx-version-min=10.15 darwinxos-tests/hello.c -o out/hello-c
+          clang -arch x86_64 -mmacosx-version-min=10.15 -fobjc-arc -framework Foundation darwinxos-tests/hello.m -o out/hello-objc
+          file out/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: darwinxos-tests
+          path: out/
